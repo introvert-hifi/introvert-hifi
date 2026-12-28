@@ -6,7 +6,7 @@
 <meta name="github-repo" content="">
 <title>INTROVERT 4.5.1: локальный Hi-Fi плеер для Android</title>
 <meta name="description" content="Бесплатный локальный Hi-Fi плеер для Android. Своя коллекция на телефоне или домашнем сервере, честный разбор тракта, Муза, Нон-стоп, Сплав и Cast без Google Services.">
-<meta name="theme-color" content="#020204">
+<meta name="theme-color" content="#050506">
 <meta name="github-repo" content="introvert-hifi/introvert-hifi">
 <link rel="icon" href="assets/icon-512.png" type="image/png">
 <style>
@@ -47,22 +47,22 @@
   }
 
   :root {
-    --bg-ink: #020204;
-    --bg-base: #06060A;
-    --surface-low: #101017;
-    --surface-raised: #16161E;
-    --hairline: #26262E;
+    --bg-ink: #050506;
+    --bg-base: #090A0B;
+    --surface-low: #111214;
+    --surface-raised: #17181B;
+    --hairline: #27282C;
     --hairline-soft: rgba(255, 255, 255, 0.09);
-    --hairline-hi: rgba(255, 255, 255, 0.17);
-    --text-high: #ECECF2;
-    --text-mid: #C9C8D1;
-    --text-sec: #A6A4B0;
-    --text-low: #7C7A86;
-    --sapphire: #2B59FF;
-    --sapphire-hover: #3D68FF;
-    --sapphire-soft: #7A9BFF;
-    --sapphire-glow: #9DB5FF;
-    --sapphire-container: #1A2E66;
+    --hairline-hi: rgba(255, 255, 255, 0.18);
+    --text-high: #F3F4F6;
+    --text-mid: #C8CBD0;
+    --text-sec: #9DA2AA;
+    --text-low: #71767E;
+    --sapphire: #2563EB;
+    --sapphire-hover: #3B82F6;
+    --sapphire-soft: #60A5FA;
+    --sapphire-glow: #93C5FD;
+    --sapphire-container: #13223D;
     --gold: #E9C46A;
     --gold-container: #544117;
     --on-gold: #F7E0A6;
@@ -123,29 +123,29 @@
   }
 
   .aura-c1 {
-    width: min(58vw, 720px);
-    height: min(58vw, 720px);
-    top: -16%;
+    width: min(56vw, 700px);
+    height: min(56vw, 700px);
+    top: -18%;
     left: -8%;
-    background: rgba(43, 89, 255, 0.19);
+    background: rgba(255, 255, 255, 0.075);
     animation: auraDriftA 34s ease-in-out infinite alternate;
   }
 
   .aura-c2 {
-    width: min(52vw, 660px);
-    height: min(52vw, 660px);
-    top: 18%;
+    width: min(50vw, 620px);
+    height: min(50vw, 620px);
+    top: 22%;
     right: -12%;
-    background: rgba(59, 49, 104, 0.22);
+    background: rgba(180, 196, 224, 0.06);
     animation: auraDriftB 41s ease-in-out infinite alternate;
   }
 
   .aura-c3 {
-    width: min(46vw, 580px);
-    height: min(46vw, 580px);
+    width: min(48vw, 600px);
+    height: min(48vw, 600px);
     bottom: -18%;
-    left: 24%;
-    background: rgba(30, 63, 204, 0.16);
+    left: 22%;
+    background: rgba(37, 99, 235, 0.075);
     animation: auraDriftC 49s ease-in-out infinite alternate;
   }
 
@@ -167,7 +167,7 @@
   .aura-vignette {
     position: absolute;
     inset: 0;
-    background: radial-gradient(90% 80% at 50% 38%, transparent 32%, rgba(2, 2, 4, 0.72) 100%);
+    background: radial-gradient(92% 84% at 50% 36%, transparent 28%, rgba(5, 5, 6, 0.78) 100%);
   }
 
   .aura-grain {
@@ -189,13 +189,24 @@
     padding: 0 24px;
   }
 
-  /* ====== WEB SMOKED-GLASS APPROXIMATION OF SmokedGlass.kt ====== */
+  /* ====== LIQUID GLASS SURFACE (neutral obsidian, zero purple tint) ====== */
   .smoked-glass {
     position: relative;
-    background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(16, 16, 26, 0.44) 48%, rgba(8, 8, 13, 0.58) 100%);
-    -webkit-backdrop-filter: blur(22px) saturate(145%);
-    backdrop-filter: blur(22px) saturate(145%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 16px 40px rgba(0, 0, 0, 0.42);
+    overflow: hidden;
+    isolation: isolate;
+    background: linear-gradient(
+      152deg,
+      rgba(255, 255, 255, 0.088) 0%,
+      rgba(255, 255, 255, 0.022) 44%,
+      rgba(255, 255, 255, 0.042) 100%
+    );
+    -webkit-backdrop-filter: blur(32px) saturate(185%) brightness(1.06);
+    backdrop-filter: blur(32px) saturate(185%) brightness(1.06);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      inset 1px 0 0 rgba(255, 255, 255, 0.10),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+      0 22px 54px rgba(0, 0, 0, 0.52);
   }
 
   .smoked-glass::before {
@@ -204,23 +215,53 @@
     inset: 0;
     border-radius: inherit;
     padding: 1px;
-    background: linear-gradient(145deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(255, 255, 255, 0.10) 100%);
+    background: linear-gradient(
+      138deg,
+      rgba(255, 255, 255, 0.34) 0%,
+      rgba(255, 255, 255, 0.06) 38%,
+      rgba(255, 255, 255, 0.03) 68%,
+      rgba(255, 255, 255, 0.18) 100%
+    );
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
     pointer-events: none;
+    z-index: 2;
+  }
+
+  .smoked-glass::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      340px circle at var(--lg-x, 50%) var(--lg-y, 0%),
+      rgba(255, 255, 255, 0.13),
+      rgba(255, 255, 255, 0.03) 42%,
+      transparent 72%
+    );
+    opacity: var(--lg-o, 0);
+    transition: opacity 260ms ease;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .smoked-glass > * {
+    position: relative;
+    z-index: 3;
   }
 
   @media (prefers-reduced-transparency: reduce) {
     .smoked-glass,
     .nav-bar {
-      background: #101017 !important;
+      background: #111214 !important;
       -webkit-backdrop-filter: none !important;
       backdrop-filter: none !important;
-      border: 1px solid #26262E;
+      border: 1px solid #27282C;
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42);
     }
-    .smoked-glass::before { display: none; }
+    .smoked-glass::before,
+    .smoked-glass::after { display: none; }
   }
 
   /* ====== STICKY NAVBAR (<= 68px desktop, single line) ====== */
@@ -229,11 +270,11 @@
     top: 0;
     z-index: 40;
     height: 68px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-    background: rgba(6, 6, 10, 0.64);
-    -webkit-backdrop-filter: blur(22px) saturate(145%);
-    backdrop-filter: blur(22px) saturate(145%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+    background: rgba(10, 11, 13, 0.56);
+    -webkit-backdrop-filter: blur(28px) saturate(180%) brightness(1.05);
+    backdrop-filter: blur(28px) saturate(180%) brightness(1.05);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 30px rgba(0, 0, 0, 0.28);
   }
 
   .nav-inner {
@@ -357,9 +398,9 @@
   }
 
   .btn-primary {
-    background: var(--sapphire);
-    border-color: rgba(157, 181, 255, 0.36);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 10px 26px rgba(16, 28, 72, 0.45);
+    background: linear-gradient(165deg, rgba(59, 130, 246, 0.92) 0%, rgba(37, 99, 235, 0.92) 100%);
+    border-color: rgba(255, 255, 255, 0.24);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 10px 26px rgba(0, 0, 0, 0.42);
     color: #FFFFFF;
   }
 
@@ -369,10 +410,12 @@
   }
 
   .btn-ghost {
-    background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(16, 16, 26, 0.46) 100%);
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.03) 100%);
     color: var(--text-high);
-    border-color: var(--hairline-hi);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.18);
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    backdrop-filter: blur(20px) saturate(170%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 8px 22px rgba(0, 0, 0, 0.32);
   }
 
   .btn-ghost:hover {
@@ -583,7 +626,7 @@
     width: 168px;
     height: 168px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(122, 155, 255, 0.30) 0%, rgba(43, 89, 255, 0.14) 44%, rgba(43, 89, 255, 0) 74%);
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, rgba(180, 196, 224, 0.08) 44%, rgba(255, 255, 255, 0) 74%);
     pointer-events: none;
     will-change: transform, opacity;
   }
@@ -680,13 +723,15 @@
     flex: 1;
     height: 46px;
     border-radius: var(--r-pill);
-    border: 1px solid rgba(157, 181, 255, 0.38);
-    background: linear-gradient(170deg, rgba(61, 104, 255, 0.88) 0%, rgba(30, 63, 204, 0.84) 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 10px 24px rgba(16, 28, 72, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: linear-gradient(165deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.07) 100%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 10px 26px rgba(0, 0, 0, 0.40);
     color: #FFFFFF;
     font-size: 14.5px;
     font-weight: 600;
-    transition: transform 130ms var(--ease), filter 160ms ease;
+    transition: transform 130ms var(--ease), background 160ms ease;
   }
 
   .w-next-btn:hover { filter: brightness(1.07); }
@@ -2387,6 +2432,21 @@
       document.body.removeChild(ta);
     }
   });
+
+  /* ====== LIQUID GLASS SPECULAR HIGHLIGHT (pointer tracking, zero layout thrash) ====== */
+  if (!prefersReducedMotion()) {
+    document.querySelectorAll('.smoked-glass').forEach(function (card) {
+      card.addEventListener('pointermove', function (e) {
+        var r = card.getBoundingClientRect();
+        card.style.setProperty('--lg-x', (e.clientX - r.left) + 'px');
+        card.style.setProperty('--lg-y', (e.clientY - r.top) + 'px');
+        card.style.setProperty('--lg-o', '1');
+      });
+      card.addEventListener('pointerleave', function () {
+        card.style.setProperty('--lg-o', '0');
+      });
+    });
+  }
 
   /* ====== SECTION REVEAL (IntersectionObserver, zero scroll listener) ====== */
   var reveals = document.querySelectorAll('.reveal');
