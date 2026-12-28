@@ -1,0 +1,2471 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="github-repo" content="">
+<title>INTROVERT 4.5.1: Local Hi-Fi Music Player for Android</title>
+<meta name="description" content="Free local Hi-Fi music player for Android. Your collection on phone storage or a home server, honest signal path inspection, on-device Muse, Nonstop, and Cast without Google Services.">
+<meta name="theme-color" content="#050506">
+<meta name="github-repo" content="introvert-hifi/introvert-hifi">
+<link rel="icon" href="../assets/icon-512.png" type="image/png">
+<style>
+  @font-face {
+    font-family: 'Geist';
+    src: url('../assets/fonts/geist_regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Geist';
+    src: url('../assets/fonts/geist_medium.ttf') format('truetype');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Geist';
+    src: url('../assets/fonts/geist_semibold.ttf') format('truetype');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Geist';
+    src: url('../assets/fonts/geist_bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'JetBrains Mono';
+    src: url('../assets/fonts/jetbrains_mono_variable.ttf') format('truetype');
+    font-weight: 400 700;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  :root {
+    --bg-ink: #050506;
+    --bg-base: #090A0B;
+    --surface-low: #111214;
+    --surface-raised: #17181B;
+    --hairline: #27282C;
+    --hairline-soft: rgba(255, 255, 255, 0.09);
+    --hairline-hi: rgba(255, 255, 255, 0.18);
+    --text-high: #F3F4F6;
+    --text-mid: #C8CBD0;
+    --text-sec: #9DA2AA;
+    --text-low: #71767E;
+    --sapphire: #2563EB;
+    --sapphire-hover: #3B82F6;
+    --sapphire-soft: #60A5FA;
+    --sapphire-glow: #93C5FD;
+    --sapphire-container: #13223D;
+    --gold: #E9C46A;
+    --gold-container: #544117;
+    --on-gold: #F7E0A6;
+    --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --r-card: 22px;
+    --r-control: 15px;
+    --r-pill: 999px;
+    --r-phone: 34px;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  * { box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+    background: var(--bg-ink);
+    color: var(--text-high);
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-ink);
+    color: var(--text-high);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  [hidden] { display: none !important; }
+
+  a { color: var(--sapphire-glow); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+
+  :focus-visible {
+    outline: 2px solid var(--sapphire-glow);
+    outline-offset: 2px;
+  }
+
+  /* ====== FIXED ROOT AURA (z-index: 0, pointer-events: none) ====== */
+  .root-aura {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background: var(--bg-ink);
+  }
+
+  .aura-cloud {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(110px);
+    will-change: transform;
+  }
+
+  .aura-c1 {
+    width: min(56vw, 700px);
+    height: min(56vw, 700px);
+    top: -18%;
+    left: -8%;
+    background: rgba(255, 255, 255, 0.075);
+    animation: auraDriftA 34s ease-in-out infinite alternate;
+  }
+
+  .aura-c2 {
+    width: min(50vw, 620px);
+    height: min(50vw, 620px);
+    top: 22%;
+    right: -12%;
+    background: rgba(180, 196, 224, 0.06);
+    animation: auraDriftB 41s ease-in-out infinite alternate;
+  }
+
+  .aura-c3 {
+    width: min(48vw, 600px);
+    height: min(48vw, 600px);
+    bottom: -18%;
+    left: 22%;
+    background: rgba(37, 99, 235, 0.075);
+    animation: auraDriftC 49s ease-in-out infinite alternate;
+  }
+
+  @keyframes auraDriftA {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(5vw, 6vh, 0) scale(1.06); }
+  }
+
+  @keyframes auraDriftB {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(-6vw, 5vh, 0) scale(0.95); }
+  }
+
+  @keyframes auraDriftC {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(4vw, -5vh, 0) scale(1.05); }
+  }
+
+  .aura-vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(92% 84% at 50% 36%, transparent 28%, rgba(5, 5, 6, 0.78) 100%);
+  }
+
+  .aura-grain {
+    position: absolute;
+    inset: 0;
+    opacity: 0.03;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.75) 0.5px, transparent 0.5px);
+    background-size: 3px 3px;
+  }
+
+  .page-shell {
+    position: relative;
+    z-index: 1;
+  }
+
+  .wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ====== LIQUID GLASS SURFACE (neutral obsidian, zero purple tint) ====== */
+  .smoked-glass {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background: linear-gradient(
+      152deg,
+      rgba(255, 255, 255, 0.088) 0%,
+      rgba(255, 255, 255, 0.022) 44%,
+      rgba(255, 255, 255, 0.042) 100%
+    );
+    -webkit-backdrop-filter: blur(32px) saturate(185%) brightness(1.06);
+    backdrop-filter: blur(32px) saturate(185%) brightness(1.06);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      inset 1px 0 0 rgba(255, 255, 255, 0.10),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+      0 22px 54px rgba(0, 0, 0, 0.52);
+  }
+
+  .smoked-glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      138deg,
+      rgba(255, 255, 255, 0.34) 0%,
+      rgba(255, 255, 255, 0.06) 38%,
+      rgba(255, 255, 255, 0.03) 68%,
+      rgba(255, 255, 255, 0.18) 100%
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .smoked-glass::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      340px circle at var(--lg-x, 50%) var(--lg-y, 0%),
+      rgba(255, 255, 255, 0.13),
+      rgba(255, 255, 255, 0.03) 42%,
+      transparent 72%
+    );
+    opacity: var(--lg-o, 0);
+    transition: opacity 260ms ease;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .smoked-glass > * {
+    position: relative;
+    z-index: 3;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .smoked-glass,
+    .nav-bar {
+      background: #111214 !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      border: 1px solid #27282C;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42);
+    }
+    .smoked-glass::before,
+    .smoked-glass::after { display: none; }
+  }
+
+  /* ====== STICKY NAVBAR (<= 68px desktop, single line) ====== */
+  .nav-bar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    height: 68px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+    background: rgba(10, 11, 13, 0.56);
+    -webkit-backdrop-filter: blur(28px) saturate(180%) brightness(1.05);
+    backdrop-filter: blur(28px) saturate(180%) brightness(1.05);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 30px rgba(0, 0, 0, 0.28);
+  }
+
+  .nav-inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-high);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    font-size: 0.92rem;
+    text-decoration: none !important;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .brand img {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid var(--hairline-hi);
+    display: block;
+  }
+
+  .nav-links {
+    display: none;
+    align-items: center;
+    gap: 28px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .nav-links a {
+    color: var(--text-sec);
+    transition: color 0.16s ease;
+    text-decoration: none;
+  }
+
+  .nav-links a:hover { color: var(--text-high); text-decoration: none; }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--hairline-hi);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-high);
+    font-size: 1rem;
+  }
+
+  .mobile-drawer {
+    position: fixed;
+    top: 68px;
+    left: 0;
+    right: 0;
+    z-index: 39;
+    padding: 16px 24px 20px;
+    border-bottom: 1px solid var(--hairline-soft);
+    background: rgba(10, 10, 16, 0.94);
+    -webkit-backdrop-filter: blur(22px);
+    backdrop-filter: blur(22px);
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .mobile-drawer.is-open { display: flex; }
+
+  .mobile-drawer a {
+    color: var(--text-mid);
+    font-size: 0.98rem;
+    font-weight: 500;
+    padding: 6px 0;
+  }
+
+  @media (min-width: 768px) {
+    .nav-links { display: flex; }
+    .nav-toggle { display: none; }
+    .mobile-drawer { display: none !important; }
+  }
+
+  /* ====== BUTTONS (Consistent Pill Shape Scale, High Contrast) ====== */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 22px;
+    border-radius: var(--r-pill);
+    font-weight: 600;
+    font-size: 0.94rem;
+    border: 1px solid transparent;
+    transition: transform 0.14s var(--ease), background 0.18s ease, border-color 0.18s ease, filter 0.18s ease;
+    text-decoration: none !important;
+    white-space: nowrap;
+  }
+
+  .btn:active { transform: scale(0.98); }
+
+  .btn-sm {
+    padding: 8px 16px;
+    font-size: 0.85rem;
+  }
+
+  .btn-primary {
+    background: linear-gradient(165deg, rgba(59, 130, 246, 0.92) 0%, rgba(37, 99, 235, 0.92) 100%);
+    border-color: rgba(255, 255, 255, 0.24);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 10px 26px rgba(0, 0, 0, 0.42);
+    color: #FFFFFF;
+  }
+
+  .btn-primary:hover {
+    background: var(--sapphire-hover);
+    filter: brightness(1.04);
+  }
+
+  .btn-ghost {
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.03) 100%);
+    color: var(--text-high);
+    border-color: rgba(255, 255, 255, 0.18);
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    backdrop-filter: blur(20px) saturate(170%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 8px 22px rgba(0, 0, 0, 0.32);
+  }
+
+  .btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.11);
+    border-color: rgba(255, 255, 255, 0.28);
+  }
+
+  /* ====== SECTION 1: ASYMMETRIC SPLIT HERO + 9-SLIDE WELCOME STAGE ====== */
+  .hero {
+    min-height: min(100dvh, 860px);
+    padding: 28px 0 36px;
+    display: flex;
+    align-items: center;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.04fr 0.96fr;
+    gap: 44px;
+    align-items: center;
+    width: 100%;
+  }
+
+  .hero-copy h1 {
+    font-size: clamp(2.15rem, 4.1vw, 3.5rem);
+    line-height: 1.06;
+    letter-spacing: -0.032em;
+    font-weight: 700;
+    margin: 0 0 16px;
+    max-width: 14ch;
+    color: var(--text-high);
+  }
+
+  .hero-sub {
+    color: var(--text-mid);
+    font-size: 1.06rem;
+    line-height: 1.54;
+    max-width: 44ch;
+    margin: 0 0 26px;
+  }
+
+  .hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .hero-facts {
+    color: var(--text-sec);
+    font-size: 0.85rem;
+    margin: 0 0 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+  }
+
+  .sha-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    max-width: min(100%, 440px);
+    padding: 9px 14px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--hairline-hi);
+    background: rgba(16, 16, 23, 0.72);
+    color: var(--text-mid);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-align: left;
+    transition: border-color 0.18s ease, background 0.18s ease, transform 0.12s var(--ease);
+  }
+
+  .sha-btn:hover {
+    border-color: rgba(157, 181, 255, 0.45);
+    background: rgba(22, 22, 30, 0.9);
+  }
+
+  .sha-btn:active { transform: scale(0.985); }
+
+  .sha-code {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sha-status {
+    color: var(--sapphire-glow);
+    font-family: var(--font-sans);
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  /* Welcome Walkthrough Stage (9 slides from WelcomeScreen.kt + AppleSpring RK4) */
+  .welcome-stage-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .welcome-stage {
+    position: relative;
+    width: min(100%, 428px);
+    border-radius: 28px;
+    padding: 20px 24px 22px;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .stage-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .stage-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    color: var(--text-mid);
+  }
+
+  .stage-brand img {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    display: block;
+  }
+
+  .stage-counter {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--text-sec);
+    padding: 4px 10px;
+    border-radius: var(--r-pill);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .welcome-touch {
+    position: relative;
+    touch-action: pan-y;
+    cursor: grab;
+    min-height: 368px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .welcome-touch:active { cursor: grabbing; }
+
+  .hero-art-stage {
+    position: relative;
+    height: 172px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    will-change: transform, opacity;
+    cursor: pointer;
+  }
+
+  .hero-3d-wrap {
+    position: relative;
+    width: 148px;
+    height: 148px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    will-change: transform;
+    transform-style: preserve-3d;
+  }
+
+  .hero-3d-img {
+    width: 148px;
+    height: 148px;
+    object-fit: contain;
+    display: block;
+    pointer-events: none;
+    filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.56));
+  }
+
+  .hero-nonstop-pair {
+    position: relative;
+    width: 158px;
+    height: 158px;
+  }
+
+  .hero-nonstop-half {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.54));
+  }
+
+  .hero-muse-aura {
+    position: absolute;
+    width: 168px;
+    height: 168px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, rgba(180, 196, 224, 0.08) 44%, rgba(255, 255, 255, 0) 74%);
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  .welcome-copy-vp {
+    position: relative;
+    min-height: 176px;
+    margin-top: 12px;
+  }
+
+  .welcome-copy-layer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    will-change: transform, opacity;
+  }
+
+  .w-title {
+    margin: 0;
+    font-size: 24px;
+    line-height: 1.14;
+    letter-spacing: -0.025em;
+    font-weight: 600;
+    color: var(--text-high);
+    max-width: 18ch;
+  }
+
+  .w-sub {
+    margin: 8px 0 0;
+    font-size: 14.5px;
+    line-height: 1.38;
+    font-weight: 500;
+    color: var(--text-mid);
+    max-width: 30ch;
+  }
+
+  .w-body {
+    margin: 10px 0 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--text-sec);
+    max-width: 36ch;
+  }
+
+  .step-ticks {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin: 10px 0 16px;
+  }
+
+  .step-tick {
+    width: 7px;
+    height: 5px;
+    border-radius: var(--r-pill);
+    border: none;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.18);
+    transition: width 260ms var(--ease), background 200ms ease;
+  }
+
+  .step-tick.active {
+    width: 24px;
+    background: var(--sapphire-glow);
+  }
+
+  .welcome-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .w-nav-btn {
+    width: 46px;
+    height: 46px;
+    flex: none;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--hairline-hi);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-high);
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 180ms ease, transform 120ms ease, background 160ms ease;
+  }
+
+  .w-nav-btn:hover { background: rgba(255, 255, 255, 0.12); }
+  .w-nav-btn:active { transform: scale(0.95); }
+  .w-nav-btn[disabled] { opacity: 0.32; cursor: default; }
+
+  .w-next-btn {
+    flex: 1;
+    height: 46px;
+    border-radius: var(--r-pill);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: linear-gradient(165deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.07) 100%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 10px 26px rgba(0, 0, 0, 0.40);
+    color: #FFFFFF;
+    font-size: 14.5px;
+    font-weight: 600;
+    transition: transform 130ms var(--ease), background 160ms ease;
+  }
+
+  .w-next-btn:hover { filter: brightness(1.07); }
+  .w-next-btn:active { transform: scale(0.98); }
+
+  .stage-hint {
+    margin: 10px 0 0;
+    font-size: 12.5px;
+    color: var(--text-sec);
+    text-align: center;
+  }
+
+  @media (max-width: 960px) {
+    .hero { min-height: auto; padding: 28px 0 44px; }
+    .hero-grid { grid-template-columns: 1fr; gap: 34px; }
+    .hero-copy h1 { max-width: none; }
+  }
+
+  .hero-grid > *,
+  .gallery-shell > *,
+  .judge-layout > *,
+  .signal-chain > *,
+  .bento > *,
+  .bento-card > *,
+  .editorial-grid > *,
+  .dual-phones > *,
+  .icons-showcase > *,
+  .icon-grid > *,
+  .limits-grid > * {
+    min-width: 0;
+  }
+
+  /* ====== SHARED SECTION RHYTHM ====== */
+  .section {
+    padding: 72px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  .section-head {
+    max-width: 640px;
+    margin-bottom: 34px;
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sapphire-soft);
+    margin: 0 0 10px;
+  }
+
+  .section-head h2 {
+    font-size: clamp(1.6rem, 3vw, 2.3rem);
+    line-height: 1.14;
+    letter-spacing: -0.025em;
+    margin: 0 0 12px;
+    color: var(--text-high);
+  }
+
+  .section-head p {
+    margin: 0;
+    color: var(--text-sec);
+    font-size: 1rem;
+  }
+
+  /* ====== SECTION 2: REAL PHONE SCREENS GALLERY ====== */
+  .gallery-shell {
+    display: grid;
+    grid-template-columns: 0.92fr 1.08fr;
+    gap: 40px;
+    align-items: center;
+  }
+
+  .gallery-stage {
+    display: flex;
+    justify-content: center;
+  }
+
+  .phone-trigger {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    border-radius: var(--r-phone);
+    transition: transform 0.24s var(--ease);
+    display: block;
+  }
+
+  .phone-trigger:hover { transform: translateY(-3px); }
+
+  .phone-frame {
+    width: min(296px, 74vw);
+    height: auto;
+    aspect-ratio: 600 / 1300;
+    border-radius: var(--r-phone);
+    border: 1px solid var(--hairline-hi);
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.04);
+    display: block;
+    background: var(--bg-base);
+  }
+
+  .gallery-controls {
+    border-radius: var(--r-card);
+    padding: 26px;
+  }
+
+  .screen-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .screen-tab {
+    padding: 10px 10px;
+    border-radius: var(--r-control);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--hairline-soft);
+    color: var(--text-sec);
+    font-size: 0.86rem;
+    font-weight: 500;
+    transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .screen-tab:hover {
+    color: var(--text-high);
+    border-color: var(--hairline-hi);
+  }
+
+  .screen-tab[aria-selected="true"] {
+    background: var(--sapphire-container);
+    border-color: rgba(122, 155, 255, 0.52);
+    color: #FFFFFF;
+  }
+
+  .gallery-meta-title {
+    margin: 0 0 8px;
+    font-size: 1.24rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  .gallery-meta-caption {
+    margin: 0 0 20px;
+    color: var(--text-mid);
+    font-size: 0.96rem;
+  }
+
+  @media (max-width: 900px) {
+    .gallery-shell { grid-template-columns: 1fr; gap: 28px; }
+    .screen-tabs { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* ====== SECTION 3: INTERACTIVE SIGNAL JUDGE & X-RAY BETA ====== */
+  .judge-layout {
+    display: grid;
+    grid-template-columns: 1.18fr 0.82fr;
+    gap: 40px;
+    align-items: center;
+  }
+
+  .judge-panel {
+    border-radius: var(--r-card);
+    padding: 26px;
+  }
+
+  .route-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 22px;
+  }
+
+  .route-tab {
+    padding: 9px 14px;
+    border-radius: var(--r-pill);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--hairline-soft);
+    color: var(--text-sec);
+    font-size: 0.86rem;
+    font-weight: 500;
+    transition: all 0.16s ease;
+  }
+
+  .route-tab:hover { color: var(--text-high); border-color: var(--hairline-hi); }
+
+  .route-tab[aria-selected="true"] {
+    background: var(--sapphire);
+    border-color: rgba(157, 181, 255, 0.45);
+    color: #FFFFFF;
+  }
+
+  .judge-verdict {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: var(--r-pill);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    background: var(--sapphire-container);
+    color: var(--sapphire-glow);
+  }
+
+  .judge-verdict.is-gold {
+    background: var(--gold-container);
+    color: var(--on-gold);
+    border: 1px solid rgba(233, 196, 106, 0.34);
+  }
+
+  .judge-title {
+    font-size: 1.28rem;
+    margin: 0 0 8px;
+    letter-spacing: -0.015em;
+  }
+
+  .judge-desc {
+    margin: 0 0 22px;
+    color: var(--text-mid);
+    font-size: 0.96rem;
+  }
+
+  .signal-chain {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    padding-top: 18px;
+    border-top: 1px solid var(--hairline-soft);
+  }
+
+  .chain-step {
+    background: rgba(6, 6, 10, 0.72);
+    border: 1px solid var(--hairline-soft);
+    border-radius: var(--r-control);
+    padding: 13px 14px;
+  }
+
+  .chain-label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-sec);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 5px;
+  }
+
+  .chain-val {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text-high);
+  }
+
+  .judge-phone-wrap {
+    display: flex;
+    justify-content: center;
+  }
+
+  @media (max-width: 900px) {
+    .judge-layout { grid-template-columns: 1fr; }
+    .signal-chain { grid-template-columns: 1fr; }
+  }
+
+  /* ====== SECTION 4: ASYMMETRIC 3-CELL BENTO ====== */
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+  }
+
+  .bento-card {
+    border-radius: var(--r-card);
+    padding: 28px;
+    display: grid;
+    gap: 24px;
+    align-items: center;
+  }
+
+  .bento-wide {
+    grid-column: 1 / -1;
+    grid-template-columns: 1.15fr 0.85fr;
+  }
+
+  .bento-half {
+    grid-template-columns: 1fr 196px;
+  }
+
+  .bento-tag {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 4px 10px;
+    border-radius: var(--r-pill);
+    background: var(--sapphire-container);
+    color: var(--sapphire-glow);
+    margin-bottom: 12px;
+  }
+
+  .bento-card h3 {
+    margin: 0 0 10px;
+    font-size: 1.32rem;
+    letter-spacing: -0.02em;
+  }
+
+  .bento-card p {
+    margin: 0;
+    color: var(--text-mid);
+    font-size: 0.96rem;
+  }
+
+  .bento-note {
+    margin-top: 12px !important;
+    font-size: 0.87rem !important;
+    color: var(--text-sec) !important;
+  }
+
+  .bento-img {
+    width: 100%;
+    max-width: 236px;
+    height: auto;
+    aspect-ratio: 600 / 1300;
+    border-radius: 26px;
+    border: 1px solid var(--hairline-hi);
+    justify-self: center;
+    display: block;
+    background: var(--bg-base);
+  }
+
+  @media (max-width: 900px) {
+    .bento { grid-template-columns: 1fr; }
+    .bento-wide, .bento-half { grid-template-columns: 1fr; }
+    .bento-img { max-width: 220px; }
+  }
+
+  /* ====== SECTION 5: EDITORIAL DUAL-PHONE SHOWCASE ====== */
+  .editorial-grid {
+    display: grid;
+    grid-template-columns: 0.92fr 1.08fr;
+    gap: 48px;
+    align-items: center;
+  }
+
+  .dual-phones {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .dual-phones img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 600 / 1300;
+    border-radius: 26px;
+    border: 1px solid var(--hairline-hi);
+    display: block;
+    background: var(--bg-base);
+  }
+
+  .dual-phones .offset-img {
+    margin-top: 32px;
+  }
+
+  .editorial-list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .editorial-item {
+    padding-top: 22px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .editorial-item:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .editorial-item h3 {
+    margin: 0 0 8px;
+    font-size: 1.16rem;
+    letter-spacing: -0.015em;
+  }
+
+  .editorial-item p {
+    margin: 0;
+    color: var(--text-mid);
+    font-size: 0.96rem;
+  }
+
+  @media (max-width: 900px) {
+    .editorial-grid { grid-template-columns: 1fr; gap: 32px; }
+    .dual-phones .offset-img { margin-top: 16px; }
+  }
+
+  /* ====== SECTION 6: 9 LAUNCHER ICONS PICKER ====== */
+  .icons-showcase {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 32px;
+    align-items: center;
+  }
+
+  .icon-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .icon-choice {
+    border-radius: 18px;
+    border: 1px solid var(--hairline-soft);
+    background: rgba(16, 16, 23, 0.72);
+    padding: 14px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    text-align: center;
+    transition: border-color 0.16s ease, background 0.16s ease, transform 0.14s var(--ease);
+  }
+
+  .icon-choice:hover {
+    border-color: var(--hairline-hi);
+    background: rgba(22, 22, 30, 0.88);
+  }
+
+  .icon-choice:active { transform: scale(0.975); }
+
+  .icon-choice[aria-pressed="true"] {
+    border-color: var(--sapphire-glow);
+    background: rgba(26, 46, 102, 0.54);
+    box-shadow: 0 0 0 1px rgba(157, 181, 255, 0.25);
+  }
+
+  .icon-choice img {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    display: block;
+  }
+
+  .icon-choice span {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text-high);
+  }
+
+  .icon-preview {
+    border-radius: var(--r-card);
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .icon-preview img {
+    width: 88px;
+    height: 88px;
+    border-radius: 22px;
+    border: 1px solid var(--hairline-hi);
+  }
+
+  .icon-preview h3 {
+    margin: 0;
+    font-size: 1.35rem;
+    letter-spacing: -0.02em;
+  }
+
+  .icon-preview p {
+    margin: 0;
+    color: var(--text-mid);
+    font-size: 0.98rem;
+  }
+
+  @media (max-width: 900px) {
+    .icons-showcase { grid-template-columns: 1fr; }
+  }
+
+  /* ====== SECTION 7: HONEST LIMITS & FINAL CTA ====== */
+  .limits-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 32px;
+  }
+
+  .limit-col {
+    border-radius: var(--r-card);
+    padding: 26px 28px;
+  }
+
+  .limit-col h3 {
+    margin: 0 0 12px;
+    font-size: 1.12rem;
+  }
+
+  .limit-col p {
+    margin: 0 0 12px;
+    color: var(--text-mid);
+    font-size: 0.94rem;
+  }
+
+  .limit-col p:last-child { margin-bottom: 0; }
+  .limit-col strong { color: var(--text-high); }
+
+  .final-cta {
+    border-radius: var(--r-card);
+    padding: 28px 32px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .final-cta h3 {
+    margin: 0 0 6px;
+    font-size: 1.28rem;
+  }
+
+  .final-cta p {
+    margin: 0;
+    color: var(--text-sec);
+    font-size: 0.93rem;
+  }
+
+  .final-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  @media (max-width: 768px) {
+    .limits-grid { grid-template-columns: 1fr; }
+    .final-cta { padding: 22px; }
+  }
+
+  @media (max-width: 420px) {
+    .wrap { padding: 0 14px; }
+    .nav-inner { gap: 8px; }
+    .brand { gap: 7px; font-size: 0.82rem; letter-spacing: 0.05em; }
+    .brand img { width: 26px; height: 26px; }
+    .nav-bar .btn-sm { padding: 7px 11px; font-size: 0.78rem; }
+    .nav-toggle { width: 34px; height: 34px; }
+    .hero-copy h1 { font-size: clamp(1.75rem, 8.4vw, 2.2rem); overflow-wrap: break-word; }
+    .hero-cta .btn { padding: 11px 16px; font-size: 0.88rem; max-width: 100%; }
+    .sha-btn { width: 100%; padding: 8px 12px; }
+    .welcome-stage { width: 100%; padding: 16px 16px 18px; border-radius: 24px; }
+    .w-title { font-size: 21px; }
+    .w-next-btn { font-size: 13.5px; padding: 0 12px; }
+    .gallery-controls, .judge-panel, .bento-card, .icon-preview, .limit-col, .final-cta { padding: 20px 16px; }
+    .screen-tab { font-size: 0.8rem; padding: 9px 6px; }
+    .icon-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .icon-choice { padding: 12px 8px; }
+  }
+
+  footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    padding: 28px 0 44px;
+    color: var(--text-sec);
+    font-size: 0.88rem;
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+  }
+
+  /* ====== LIGHTBOX DIALOG ====== */
+  dialog.lightbox {
+    border: 1px solid var(--hairline-hi);
+    border-radius: var(--r-card);
+    background: #0B0B11;
+    color: var(--text-high);
+    padding: 18px;
+    max-width: min(92vw, 430px);
+    box-shadow: 0 32px 90px rgba(0, 0, 0, 0.85);
+  }
+
+  dialog.lightbox::backdrop {
+    background: rgba(2, 2, 4, 0.82);
+    backdrop-filter: blur(8px);
+  }
+
+  .lb-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .lb-img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 600 / 1300;
+    border-radius: 24px;
+    border: 1px solid var(--hairline-soft);
+    display: block;
+    background: var(--bg-base);
+  }
+
+  .lb-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  /* ====== INTERSECTION OBSERVER REVEAL ====== */
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.55s var(--ease), transform 0.55s var(--ease);
+  }
+
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .aura-cloud { animation: none; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .btn, .phone-trigger, .icon-choice, .step-tick, .w-next-btn, .w-nav-btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="root-aura" aria-hidden="true">
+  <div class="aura-cloud aura-c1"></div>
+  <div class="aura-cloud aura-c2"></div>
+  <div class="aura-cloud aura-c3"></div>
+  <div class="aura-vignette"></div>
+  <div class="aura-grain"></div>
+</div>
+
+<div class="page-shell">
+
+  <nav class="nav-bar" aria-label="Main navigation">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top">
+        <img src="../assets/icon-512.png" alt="INTROVERT icon" width="30" height="30">
+        <span>INTROVERT</span>
+      </a>
+      <div class="nav-links">
+        <a href="#screens">Tour</a>
+        <a href="#sound">Signal Judge</a>
+        <a href="#muse">Muse & Fuse</a>
+        <a href="#limits">Details</a>
+      </div>
+      <div class="nav-actions">
+        <a class="btn btn-ghost btn-sm" href="../" hreflang="ru" aria-label="Russian version">RU</a>
+        <a class="btn btn-primary btn-sm" data-apk-download href="https://4pda.to/forum/index.php?showtopic=1126272&amp;view=findpost&amp;p=146683156" rel="noopener">Download APK</a>
+        <button class="nav-toggle" type="button" id="nav-toggle" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Open menu">≡</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="mobile-drawer" id="mobile-drawer">
+    <a href="#screens">Tour</a>
+    <a href="#sound">Signal Judge</a>
+    <a href="#muse">Muse & Fuse</a>
+    <a href="#limits">Details</a>
+    <a href="../" hreflang="ru">Русский (RU)</a>
+  </div>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1>Local Hi-Fi player. No cloud.</h1>
+          <p class="hero-sub">
+            Music from your phone or home server. Honest signal path inspection, on-device Muse, Nonstop transitions, and zero ads.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" data-apk-download href="https://4pda.to/forum/index.php?showtopic=1126272&amp;view=findpost&amp;p=146683156" rel="noopener">Download APK 4.5.1 (113.88 MB)</a>
+            <a class="btn btn-ghost" href="https://4pda.to/forum/index.php?showtopic=1126272" rel="noopener">4PDA thread</a>
+          </div>
+          <p class="hero-facts">
+            <span>Android 10+</span>
+            <span>arm64-v8a / armeabi-v7a</span>
+            <span>CN=INTROVERT HiFi</span>
+          </p>
+          <button class="sha-btn" type="button" id="copy-sha" data-sha="224625ba29241f0b2f913c849fcc53e951dc27f34726f7b14fd81c5d4bd67d6a" aria-label="Copy SHA-256 checksum">
+            <span class="sha-code">SHA-256: 224625ba29241f0b2f913c849fcc53e951dc27f34726f7b14fd81c5d4bd67d6a</span>
+            <span class="sha-status" id="sha-status">Copy</span>
+          </button>
+        </div>
+
+        <div class="welcome-stage-wrap">
+          <div class="welcome-stage smoked-glass" id="welcome-stage" tabindex="0" aria-roledescription="carousel" aria-label="INTROVERT tour: 9 slides">
+            <div class="stage-head">
+              <div class="stage-brand">
+                <img src="../assets/icon-512.png" alt="" width="22" height="22">
+                <span>INTROVERT</span>
+              </div>
+              <span class="stage-counter" id="w-counter">1 / 9</span>
+            </div>
+
+            <div class="welcome-touch" id="w-touch">
+              <div class="hero-art-stage" id="w-hero-stage" title="Tap for feedback">
+                <div class="hero-3d-wrap" id="hero-3d-target" data-kind="logo">
+                  <img class="hero-3d-img" src="../assets/welcome/logo-3d.png" alt="" width="148" height="148" draggable="false">
+                </div>
+              </div>
+              <div class="welcome-copy-vp">
+                <div class="welcome-copy-layer" id="w-copy-layer">
+                  <h2 class="w-title">Your music, locally.</h2>
+                  <p class="w-sub">A Hi-Fi player for the library you already built.</p>
+                  <p class="w-body">No account, no streaming catalog, no ads. Play from your phone or your own server.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="step-ticks" id="w-ticks" role="tablist" aria-label="Welcome slides"></div>
+
+            <div class="welcome-actions">
+              <button class="w-nav-btn" id="w-prev" type="button" disabled aria-label="Previous slide">←</button>
+              <button class="w-next-btn" id="w-next" type="button">Continue</button>
+            </div>
+          </div>
+          <p class="stage-hint">Swipe the card, tap the 3D icon, or use arrow keys</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal" id="screens">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Real interface</p>
+          <h2>Inside the actual app</h2>
+          <p>Switch views or open any screen full size. Real app captures, no fake mockups.</p>
+        </div>
+
+        <div class="gallery-shell">
+          <div class="gallery-stage">
+            <button class="phone-trigger" type="button" id="gallery-open-lightbox" aria-label="Open full-size screenshot">
+              <img class="phone-frame" id="gallery-screen-img" src="../assets/phone/player.jpg" alt="INTROVERT player screen" width="600" height="1300" fetchpriority="high">
+            </button>
+          </div>
+
+          <div class="gallery-controls smoked-glass">
+            <div class="screen-tabs" role="tablist" aria-label="App screens">
+              <button class="screen-tab" type="button" role="tab" aria-selected="true" data-screen="player">Player</button>
+              <button class="screen-tab" type="button" role="tab" aria-selected="false" data-screen="home">Home</button>
+              <button class="screen-tab" type="button" role="tab" aria-selected="false" data-screen="judge">Judge</button>
+              <button class="screen-tab" type="button" role="tab" aria-selected="false" data-screen="vinyl">Vinyl</button>
+              <button class="screen-tab" type="button" role="tab" aria-selected="false" data-screen="shelf">Shelf</button>
+              <button class="screen-tab" type="button" role="tab" aria-selected="false" data-screen="nonstop">Nonstop</button>
+              <button class="screen-tab" type="button" role="tab" aria-selected="false" data-screen="muse">Muse</button>
+              <button class="screen-tab" type="button" role="tab" aria-selected="false" data-screen="splav">Fuse</button>
+            </div>
+            <h3 class="gallery-meta-title" id="gallery-screen-title">Player & live aura</h3>
+            <p class="gallery-meta-caption" id="gallery-screen-caption">Artwork drives the palette, and the Signal Judge pill stays one tap away.</p>
+            <button class="btn btn-ghost btn-sm" type="button" id="gallery-zoom-btn">View full size</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal" id="sound">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Signal Judge & X-Ray</p>
+          <h2>Honest signal paths, no fake badges</h2>
+          <p>Judge shows source rate and actual output rate separately. If Android touched the signal, the gold badge stays off.</p>
+        </div>
+
+        <div class="judge-layout">
+          <div class="judge-panel smoked-glass">
+            <div class="route-tabs" role="tablist" aria-label="Signal Judge scenarios">
+              <button class="route-tab" type="button" role="tab" aria-selected="true" data-route="usb">USB DAC</button>
+              <button class="route-tab" type="button" role="tab" aria-selected="false" data-route="mixer">Android Mixer</button>
+              <button class="route-tab" type="button" role="tab" aria-selected="false" data-route="bt">Bluetooth LDAC</button>
+              <button class="route-tab" type="button" role="tab" aria-selected="false" data-route="xray">X-Ray (Beta)</button>
+            </div>
+
+            <span class="judge-verdict is-gold" id="judge-verdict">Direct path confirmed</span>
+            <h3 class="judge-title" id="judge-title">Source reaches the DAC without resampling</h3>
+            <p class="judge-desc" id="judge-desc">
+              When the system grants a direct USB route without mixer or DSP, Judge confirms matching rate and bit depth and awards the gold status.
+            </p>
+
+            <div class="signal-chain">
+              <div class="chain-step">
+                <div class="chain-label" id="chain-l1">Source</div>
+                <div class="chain-val" id="chain-v1">FLAC 24-bit / 96 kHz</div>
+              </div>
+              <div class="chain-step">
+                <div class="chain-label" id="chain-l2">Path</div>
+                <div class="chain-val" id="chain-v2">Direct UAC, 96 kHz</div>
+              </div>
+              <div class="chain-step">
+                <div class="chain-label" id="chain-l3">Verdict</div>
+                <div class="chain-val" id="chain-v3">No resampling</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="judge-phone-wrap">
+            <button class="phone-trigger" type="button" data-open-screen="judge" aria-label="Enlarge Signal Judge screen">
+              <img class="phone-frame" src="../assets/phone/judge.jpg" alt="Signal Judge screen" width="600" height="1300" loading="lazy">
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal" id="muse">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Muse, Nonstop & Fuse</p>
+          <h2>On-device curation and mixing</h2>
+          <p>No manual likes or cloud profiles. Everything is computed from your own collection right on the phone.</p>
+        </div>
+
+        <div class="bento">
+          <article class="bento-card bento-wide smoked-glass">
+            <div>
+              <span class="bento-tag">On device</span>
+              <h3>Muse learns from how you actually listen</h3>
+              <p>
+                Tracks completions, replays, and skips to build flows by tempo, key, and mood using the 2D Prism pad.
+                Includes Android Quick Settings tiles to launch Muse or Nonstop in one tap.
+              </p>
+            </div>
+            <img class="bento-img" src="../assets/phone/muse.jpg" alt="Muse screen" width="600" height="1300" loading="lazy">
+          </article>
+
+          <article class="bento-card bento-half smoked-glass">
+            <div>
+              <span class="bento-tag">Seamless</span>
+              <h3>Nonstop without dead air</h3>
+              <p>
+                Builds a continuous set from your library, matching tempo, Camelot key, and phrasing like a late-night radio session.
+              </p>
+            </div>
+            <img class="bento-img" src="../assets/phone/nonstop.jpg" alt="Nonstop screen" width="600" height="1300" loading="lazy">
+          </article>
+
+          <article class="bento-card bento-half smoked-glass">
+            <div>
+              <span class="bento-tag">Experimental</span>
+              <h3>Fuse mode: vocal + instrumental</h3>
+              <p>
+                Pick one track for the beat and another for the vocal. The on-device engine aligns tempo and key and blends them live.
+              </p>
+              <p class="bento-note">
+                Requires a one-time ~64 MB local model download on tap. Heavy CPU and battery usage.
+              </p>
+            </div>
+            <img class="bento-img" src="../assets/phone/splav.jpg" alt="Fuse mode screen" width="600" height="1300" loading="lazy">
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal">
+      <div class="wrap editorial-grid">
+        <div class="dual-phones">
+          <button class="phone-trigger" type="button" data-open-screen="shelf" aria-label="Enlarge vinyl shelf screen">
+            <img src="../assets/phone/shelf.jpg" alt="INTROVERT vinyl shelf" width="600" height="1300" loading="lazy">
+          </button>
+          <button class="phone-trigger offset-img" type="button" data-open-screen="vinyl" aria-label="Enlarge vinyl turntable screen">
+            <img src="../assets/phone/vinyl.jpg" alt="INTROVERT vinyl turntable" width="600" height="1300" loading="lazy">
+          </button>
+        </div>
+
+        <div class="editorial-list">
+          <div class="editorial-item">
+            <p class="eyebrow">Vinyl, network & interface</p>
+            <h3>Vinyl shelf and turntable</h3>
+            <p>
+              Flip through albums like a stack of sleeves and drop the needle on a full record without queues or shuffle.
+            </p>
+          </div>
+
+          <div class="editorial-item">
+            <h3>Cast without Google Services, UPnP & home NAS</h3>
+            <p>
+              Custom Google Cast implementation without Google Cast SDK (works on de-Googled phones too), UPnP AV and OpenHome,
+              local ALAC to PCM decoding for picky renderers, plus WebDAV, SMB/CIFS, SFTP, and Subsonic/OpenSubsonic.
+            </p>
+          </div>
+
+          <div class="editorial-item">
+            <h3>Landscape mode, Liquid Glass & opt-in Folders</h3>
+            <p>
+              Dedicated wide landscape layout, synced lyrics with tap-to-seek, and the 3D Prism cover transition.
+              If you prefer folder browsing, enable "Show Folders in Library" in Settings (off by default).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal" id="icons">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Appearance</p>
+          <h2>Nine launcher icons to choose from</h2>
+          <p>Switch right inside interface settings without third-party launchers or icon packs.</p>
+        </div>
+
+        <div class="icons-showcase">
+          <div class="icon-grid" role="group" aria-label="Choose app icon">
+            <button class="icon-choice" type="button" aria-pressed="true" data-icon="optical-shift">
+              <img src="../assets/icons/optical-shift.png" alt="Directional" width="56" height="56" loading="lazy">
+              <span>Directional</span>
+            </button>
+            <button class="icon-choice" type="button" aria-pressed="false" data-icon="violet-tactile">
+              <img src="../assets/icons/violet-tactile.png" alt="OFC 6N" width="56" height="56" loading="lazy">
+              <span>OFC 6N</span>
+            </button>
+            <button class="icon-choice" type="button" aria-pressed="false" data-icon="horizon">
+              <img src="../assets/icons/horizon.png" alt="Burn-In" width="56" height="56" loading="lazy">
+              <span>Burn-In</span>
+            </button>
+            <button class="icon-choice" type="button" aria-pressed="false" data-icon="violet-flat">
+              <img src="../assets/icons/violet-flat.png" alt="Blind Test" width="56" height="56" loading="lazy">
+              <span>Blind Test</span>
+            </button>
+            <button class="icon-choice" type="button" aria-pressed="false" data-icon="violet-invert">
+              <img src="../assets/icons/violet-invert.png" alt="S-90" width="56" height="56" loading="lazy">
+              <span>S-90</span>
+            </button>
+            <button class="icon-choice" type="button" aria-pressed="false" data-icon="blueprint">
+              <img src="../assets/icons/blueprint.png" alt="Blueprint" width="56" height="56" loading="lazy">
+              <span>Blueprint</span>
+            </button>
+            <button class="icon-choice" type="button" aria-pressed="false" data-icon="discovery">
+              <img src="../assets/icons/discovery.png" alt="Discovery" width="56" height="56" loading="lazy">
+              <span>Discovery</span>
+            </button>
+            <button class="icon-choice" type="button" aria-pressed="false" data-icon="bsod">
+              <img src="../assets/icons/bsod.png" alt="Blue Screen" width="56" height="56" loading="lazy">
+              <span>Blue Screen</span>
+            </button>
+            <button class="icon-choice" type="button" aria-pressed="false" data-icon="old">
+              <img src="../assets/icons/old.png" alt="Day One" width="56" height="56" loading="lazy">
+              <span>Day One</span>
+            </button>
+          </div>
+
+          <div class="icon-preview smoked-glass" aria-live="polite">
+            <img id="icon-preview-img" src="../assets/icons/optical-shift.png" alt="Selected icon Directional" width="88" height="88">
+            <h3 id="icon-preview-title">Directional</h3>
+            <p id="icon-preview-desc">Shifted strictly along the arrow. Flip it and the treble collapses.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal" id="limits">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Honest details</p>
+          <h2>Limits, formats & privacy</h2>
+        </div>
+
+        <div class="limits-grid">
+          <div class="limit-col smoked-glass">
+            <h3>Audio, formats & USB DAC</h3>
+            <p>
+              <strong>Formats:</strong> FLAC, WAV, AIFF, ALAC, MP3, AAC/M4A, Ogg, Opus, plus DSF and DSDIFF (converted to PCM).
+            </p>
+            <p>
+              <strong>USB DAC:</strong> system mixer playback is stable across devices. Direct UAC bypass may fall back to the Android mixer or native resampling depending on the DAC and firmware.
+            </p>
+          </div>
+
+          <div class="limit-col smoked-glass">
+            <h3>Privacy & updates</h3>
+            <p>
+              <strong>Zero telemetry:</strong> no accounts, ads, analytics, or crash auto-uploads. Server credentials are encrypted with Android Keystore. Internet access is used only for your local network/servers and the optional ~64 MB Fuse model download on tap.
+            </p>
+            <p>
+              <strong>Updates:</strong> cloud backup and device-to-device migration are disabled, while updating in place on the same phone preserves your library, history, and settings.
+            </p>
+          </div>
+        </div>
+
+        <div class="final-cta smoked-glass">
+          <div>
+            <h3>INTROVERT 4.5.1 for Android</h3>
+            <p>Free APK (113.88 MB), signed CN=INTROVERT HiFi, Android 10+.</p>
+          </div>
+          <div class="final-actions">
+            <a class="btn btn-primary" data-apk-download href="https://4pda.to/forum/index.php?showtopic=1126272&amp;view=findpost&amp;p=146683156" rel="noopener">Download APK 4.5.1</a>
+            <a class="btn btn-ghost" data-releases-link href="https://4pda.to/forum/index.php?showtopic=1126272&amp;view=findpost&amp;p=146683156" rel="noopener" hidden>GitHub Releases</a>
+            <a class="btn btn-ghost" href="SHA256SUMS.txt">SHA256SUMS.txt</a>
+            <a class="btn btn-ghost" href="https://4pda.to/forum/index.php?showtopic=1126272" rel="noopener">4PDA</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>INTROVERT, com.introvert.hifi</span>
+      <span>
+        <a href="../privacy.html">Privacy Policy (RU)</a> ·
+        <a href="mailto:ruslanziga777@gmail.com">ruslanziga777@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+</div>
+
+<dialog class="lightbox" id="lightbox" aria-label="Screenshot viewer">
+  <div class="lb-head">
+    <span id="lb-title">Player</span>
+    <button class="btn btn-ghost btn-sm" type="button" id="lb-close">Close</button>
+  </div>
+  <img class="lb-img" id="lb-img" src="../assets/phone/player.jpg" alt="INTROVERT screenshot" width="600" height="1300">
+  <div class="lb-nav">
+    <button class="btn btn-ghost btn-sm" type="button" id="lb-prev">← Prev</button>
+    <button class="btn btn-ghost btn-sm" type="button" id="lb-next">Next →</button>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+
+  var reducedMotionQuery = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  function prefersReducedMotion() {
+    return Boolean(reducedMotionQuery && reducedMotionQuery.matches);
+  }
+
+  /* ====== GITHUB PAGES + RELEASES URL RESOLUTION ====== */
+  (function resolveReleaseLinks() {
+    var meta = document.querySelector('meta[name="github-repo"]');
+    var repoSlug = meta ? (meta.getAttribute('content') || '').trim() : '';
+    if (!repoSlug && window.location.hostname.endsWith('.github.io')) {
+      var owner = window.location.hostname.split('.')[0];
+      var segs = window.location.pathname.split('/').filter(Boolean);
+      if (owner && segs.length > 0 && segs[0] !== 'index.html' && segs[0] !== 'privacy.html') {
+        repoSlug = owner + '/' + segs[0];
+      }
+    }
+    if (/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repoSlug)) {
+      var apkUrl = 'https://github.com/' + repoSlug + '/releases/latest/download/INTROVERT-4.5.1.apk';
+      var relUrl = 'https://github.com/' + repoSlug + '/releases/latest';
+      document.querySelectorAll('[data-apk-download]').forEach(function (a) {
+        a.href = apkUrl;
+      });
+      document.querySelectorAll('[data-releases-link]').forEach(function (a) {
+        a.href = relUrl;
+        a.hidden = false;
+      });
+    }
+  })();
+
+  /* ====== MOBILE NAV DRAWER ====== */
+  var navToggle = document.getElementById('nav-toggle');
+  var mobileDrawer = document.getElementById('mobile-drawer');
+  if (navToggle && mobileDrawer) {
+    navToggle.addEventListener('click', function () {
+      var open = mobileDrawer.classList.toggle('is-open');
+      navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    mobileDrawer.querySelectorAll('a').forEach(function (a) {
+      a.addEventListener('click', function () {
+        mobileDrawer.classList.remove('is-open');
+        navToggle.setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
+
+  /* ====== APPLE RK4 SPRING SOLVER (from design/welcome-transitions/app.js) ====== */
+  function AppleSpring(value, damping, response) {
+    this.x = value || 0;
+    this.v = 0;
+    this.target = this.x;
+    this.damping = damping || 0.92;
+    this.response = response || 0.34;
+  }
+
+  AppleSpring.prototype.setTarget = function (t, boostV) {
+    this.target = t;
+    if (boostV) this.v += boostV;
+  };
+
+  AppleSpring.prototype.snap = function (t) {
+    this.x = t;
+    this.target = t;
+    this.v = 0;
+  };
+
+  AppleSpring.prototype.step = function (dt) {
+    var clampedDt = Math.min(0.032, Math.max(0.0005, dt));
+    var omega = (2 * Math.PI) / Math.max(0.08, this.response);
+    var k = omega * omega;
+    var c = 2 * this.damping * omega;
+    var h = clampedDt / 4;
+
+    for (var s = 0; s < 4; s++) {
+      var k1x = this.v;
+      var k1v = -k * (this.x - this.target) - c * this.v;
+      var k2x = this.v + 0.5 * h * k1v;
+      var k2v = -k * ((this.x + 0.5 * h * k1x) - this.target) - c * k2x;
+      var k3x = this.v + 0.5 * h * k2v;
+      var k3v = -k * ((this.x + 0.5 * h * k2x) - this.target) - c * k3x;
+      var k4x = this.v + h * k3v;
+      var k4v = -k * ((this.x + h * k3x) - this.target) - c * k4x;
+
+      this.x += (h / 6) * (k1x + 2 * k2x + 2 * k3x + k4x);
+      this.v += (h / 6) * (k1v + 2 * k2v + 2 * k3v + k4v);
+    }
+
+    if (Math.abs(this.x - this.target) < 0.0025 && Math.abs(this.v) < 0.015) {
+      this.x = this.target;
+      this.v = 0;
+    }
+    return this.x;
+  };
+
+  /* ====== 9-SLIDE WELCOME STAGE (WelcomeScreen.kt + welcome-transitions) ====== */
+  var WELCOME_SLIDES = [
+    {
+      kind: 'logo',
+      title: 'Your music, locally.',
+      sub: 'A Hi-Fi player for the library you already built.',
+      body: 'No account, no streaming catalog, no ads. Play from your phone or your own server.'
+    },
+    {
+      kind: 'judge',
+      title: 'Judge sees the full signal path.',
+      sub: 'From the file on disk to the device playing it.',
+      body: 'Shows source format, active engine, and any system intervention along the way.'
+    },
+    {
+      kind: 'dac',
+      title: 'Native output when available.',
+      sub: 'Compatible DACs receive the file rate untouched.',
+      body: 'On supported setups the path opens at the native file rate. If Android changes it, you see it right away.'
+    },
+    {
+      kind: 'vinyl',
+      title: 'Albums deserve to be heard whole.',
+      sub: 'A record stays a record, not a shuffled queue.',
+      body: 'The vinyl shelf keeps your collection close and plays albums in the order the artist intended.'
+    },
+    {
+      kind: 'muse',
+      title: 'Muse. She has the time.',
+      sub: 'While you are busy, she goes through your shelf.',
+      body: 'Sets yesterday aside and pulls out long-untouched albums. Your listening diary never leaves your phone.'
+    },
+    {
+      kind: 'nonstop',
+      title: 'Nonstop. Seamless transitions.',
+      sub: 'Smooth blending right on your phone.',
+      body: 'Matches pairs by tempo and sound ahead of time, gently bridging outros and intros.'
+    },
+    {
+      kind: 'fuse',
+      title: 'Fuse (Beta). Two tracks, one pulse.',
+      sub: 'Vocals and instrumentals combined right on your phone.',
+      body: 'Separates tracks into stems and blends one vocal with another beat locally. Requires a one-time ~64 MB model download and uses noticeable battery.'
+    },
+    {
+      kind: 'shuffle',
+      title: 'A fairer shuffle.',
+      sub: 'Your whole library stays in rotation.',
+      body: 'Every run builds a fresh order and pushes back recently played tracks without favoring a few artists.'
+    },
+    {
+      kind: 'lock',
+      title: 'Private by default.',
+      sub: 'Your library stays on your devices.',
+      body: 'The index and history stay local. Network sources connect only when you choose to add them.'
+    }
+  ];
+
+  var ASSET_MAP = {
+    logo: 'assets/welcome/logo-3d.png',
+    judge: 'assets/welcome/judge-3d.png',
+    dac: 'assets/welcome/dac-3d.png',
+    vinyl: 'assets/welcome/vinyl-3d.png',
+    muse: 'assets/welcome/muse-3d.png',
+    fuse: 'assets/welcome/fuse-3d.png',
+    shuffle: 'assets/welcome/shuffle-3d.png',
+    lock: 'assets/welcome/lock-3d.png'
+  };
+
+  var stageEl = document.getElementById('welcome-stage');
+  var touchEl = document.getElementById('w-touch');
+  var heroArtEl = document.getElementById('w-hero-stage');
+  var copyEl = document.getElementById('w-copy-layer');
+  var ticksEl = document.getElementById('w-ticks');
+  var counterEl = document.getElementById('w-counter');
+  var prevBtn = document.getElementById('w-prev');
+  var nextBtn = document.getElementById('w-next');
+
+  var slideIdx = 0;
+  var renderedIdx = 0;
+  var pagerSpring = new AppleSpring(0, 0.90, 0.34);
+  var tapSpring = new AppleSpring(1, 0.72, 0.34);
+  var dragging = false;
+  var dragStartX = 0;
+  var dragBase = 0;
+  var dragSamples = [];
+  var elapsedSec = 0;
+  var lastTime = performance.now();
+  var stageVisible = true;
+  var rafId = 0;
+
+  function renderTicks() {
+    ticksEl.innerHTML = WELCOME_SLIDES.map(function (_, i) {
+      return '<button class="step-tick ' + (i === slideIdx ? 'active' : '') + '" data-idx="' + i + '" type="button" role="tab" aria-selected="' + (i === slideIdx ? 'true' : 'false') + '" aria-label="Slide ' + (i + 1) + '"></button>';
+    }).join('');
+    ticksEl.querySelectorAll('.step-tick').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        setWelcomeSlide(Number(btn.dataset.idx));
+      });
+    });
+  }
+
+  function renderArtHtml(kind) {
+    if (kind === 'nonstop') {
+      return '<div class="hero-3d-wrap hero-nonstop-pair" id="hero-3d-target" data-kind="nonstop">' +
+        '<img id="nonstop-left" class="hero-nonstop-half" src="../assets/welcome/nonstop-3d-left.png" alt="" width="158" height="158" draggable="false">' +
+        '<img id="nonstop-right" class="hero-nonstop-half" src="../assets/welcome/nonstop-3d-right.png" alt="" width="158" height="158" draggable="false">' +
+        '</div>';
+    }
+    var src = ASSET_MAP[kind] || ASSET_MAP.logo;
+    var aura = kind === 'muse' ? '<div class="hero-muse-aura" id="hero-muse-aura"></div>' : '';
+    return '<div class="hero-3d-wrap" id="hero-3d-target" data-kind="' + kind + '">' +
+      aura +
+      '<img class="hero-3d-img" src="' + src + '" alt="" width="148" height="148" draggable="false">' +
+      '</div>';
+  }
+
+  function syncSlideDOM(idx) {
+    var s = WELCOME_SLIDES[idx];
+    heroArtEl.innerHTML = renderArtHtml(s.kind);
+    copyEl.innerHTML = '<h2 class="w-title">' + s.title + '</h2><p class="w-sub">' + s.sub + '</p><p class="w-body">' + s.body + '</p>';
+  }
+
+  function syncMeta() {
+    counterEl.textContent = (slideIdx + 1) + ' / ' + WELCOME_SLIDES.length;
+    ticksEl.querySelectorAll('.step-tick').forEach(function (btn, i) {
+      var active = i === slideIdx;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    prevBtn.disabled = slideIdx === 0;
+    nextBtn.textContent = slideIdx === WELCOME_SLIDES.length - 1 ? 'Explore app screens' : 'Continue';
+  }
+
+  function setWelcomeSlide(idx) {
+    var clamped = Math.max(0, Math.min(WELCOME_SLIDES.length - 1, idx));
+    slideIdx = clamped;
+    syncMeta();
+    if (prefersReducedMotion()) {
+      pagerSpring.snap(clamped);
+      renderedIdx = clamped;
+      syncSlideDOM(clamped);
+      heroArtEl.style.opacity = '1';
+      heroArtEl.style.transform = 'none';
+      copyEl.style.opacity = '1';
+      copyEl.style.transform = 'none';
+    } else {
+      pagerSpring.setTarget(clamped);
+      ensureLoop();
+    }
+  }
+
+  function animateHeroIcon(dt) {
+    var wrap = document.getElementById('hero-3d-target');
+    if (!wrap) return;
+    var kind = wrap.dataset.kind;
+    if (prefersReducedMotion()) {
+      wrap.style.transform = 'none';
+      return;
+    }
+    var tapScale = tapSpring.step(dt);
+    var t = elapsedSec;
+
+    if (kind === 'logo') {
+      var ry = Math.sin(t * 1.4) * 5.5;
+      var sy = 1 + 0.028 * Math.sin(t * 2.4);
+      var y = Math.sin(t * 1.8) * 3.0;
+      wrap.style.transform = 'perspective(640px) translate3d(0, ' + y.toFixed(2) + 'px, 0) rotateY(' + ry.toFixed(2) + 'deg) scale(' + tapScale.toFixed(4) + ', ' + (tapScale * sy).toFixed(4) + ')';
+    } else if (kind === 'judge') {
+      var phase = (t % 2.6) / 2.6;
+      var tapCurve = phase < 0.25 ? Math.sin((phase / 0.25) * Math.PI) : 0;
+      var rz = -3.8 * tapCurve + Math.sin(t * 1.1) * 1.2;
+      var jy = Math.sin(t * 1.3) * 2.5 - 2.0 * tapCurve;
+      wrap.style.transform = 'perspective(640px) translate3d(0, ' + jy.toFixed(2) + 'px, 0) rotateZ(' + rz.toFixed(2) + 'deg) scale(' + tapScale.toFixed(4) + ')';
+    } else if (kind === 'dac') {
+      var dry = Math.sin(t * 1.3) * 7.0;
+      var drx = Math.cos(t * 1.1) * 3.0;
+      var dy = Math.sin(t * 1.6) * 3.2;
+      wrap.style.transform = 'perspective(640px) translate3d(0, ' + dy.toFixed(2) + 'px, 0) rotateX(' + drx.toFixed(2) + 'deg) rotateY(' + dry.toFixed(2) + 'deg) scale(' + tapScale.toFixed(4) + ')';
+    } else if (kind === 'vinyl') {
+      var vrz = Math.sin(t * 1.1) * 2.6;
+      var vry = Math.cos(t * 0.9) * 4.5;
+      var vy = Math.sin(t * 1.5) * 2.8;
+      wrap.style.transform = 'perspective(640px) translate3d(0, ' + vy.toFixed(2) + 'px, 0) rotateY(' + vry.toFixed(2) + 'deg) rotateZ(' + vrz.toFixed(2) + 'deg) scale(' + tapScale.toFixed(4) + ')';
+    } else if (kind === 'muse') {
+      var b = 0.5 - 0.5 * Math.cos((t / 3.2) * Math.PI * 2);
+      var ms = tapScale * (1 + 0.032 * b);
+      var mry = Math.sin(t * 1.0) * 4.5;
+      var my = Math.sin(t * 1.25) * 2.5;
+      wrap.style.transform = 'perspective(640px) translate3d(0, ' + my.toFixed(2) + 'px, 0) rotateY(' + mry.toFixed(2) + 'deg) scale(' + ms.toFixed(4) + ')';
+      var aura = document.getElementById('hero-muse-aura');
+      if (aura) {
+        aura.style.opacity = (0.55 + 0.45 * b).toFixed(3);
+        aura.style.transform = 'scale(' + (0.92 + 0.16 * b).toFixed(4) + ')';
+      }
+    } else if (kind === 'nonstop') {
+      var cyc = (t % 2.8) / 2.8;
+      var apart = Math.sin(cyc * Math.PI * 2) * 0.5 + 0.5;
+      var dx = 4.2 * apart;
+      var ndy = 1.6 * apart;
+      var leftEl = document.getElementById('nonstop-left');
+      var rightEl = document.getElementById('nonstop-right');
+      if (leftEl) leftEl.style.transform = 'translate3d(' + (-dx).toFixed(2) + 'px, ' + ndy.toFixed(2) + 'px, 0)';
+      if (rightEl) rightEl.style.transform = 'translate3d(' + dx.toFixed(2) + 'px, ' + (-ndy).toFixed(2) + 'px, 0)';
+      wrap.style.transform = 'perspective(640px) rotateY(' + (Math.sin(t * 1.2) * 4).toFixed(2) + 'deg) scale(' + tapScale.toFixed(4) + ')';
+    } else if (kind === 'fuse') {
+      var frz = Math.sin(t * 0.9) * 3.5;
+      var fy = Math.sin(t * 1.4) * 2.5;
+      var fScale = tapScale * (1 + 0.025 * Math.sin(t * 1.8));
+      wrap.style.transform = 'perspective(640px) translate3d(0, ' + fy.toFixed(2) + 'px, 0) rotateZ(' + frz.toFixed(2) + 'deg) scale(' + fScale.toFixed(4) + ')';
+    } else if (kind === 'shuffle') {
+      var srx = Math.sin(t * 1.4) * 4.0;
+      var sry = Math.cos(t * 1.1) * 6.5;
+      var sy2 = Math.sin(t * 1.7) * 3.0;
+      wrap.style.transform = 'perspective(640px) translate3d(0, ' + sy2.toFixed(2) + 'px, 0) rotateX(' + srx.toFixed(2) + 'deg) rotateY(' + sry.toFixed(2) + 'deg) scale(' + tapScale.toFixed(4) + ')';
+    } else {
+      var lry = Math.sin(t * 1.0) * 4.0;
+      var ly = Math.sin(t * 1.4) * 2.2;
+      wrap.style.transform = 'perspective(640px) translate3d(0, ' + ly.toFixed(2) + 'px, 0) rotateY(' + lry.toFixed(2) + 'deg) scale(' + tapScale.toFixed(4) + ')';
+    }
+  }
+
+  function updateStageFrame(dt) {
+    var pPos = dragging ? pagerSpring.x : pagerSpring.step(dt);
+    var nearest = Math.max(0, Math.min(WELCOME_SLIDES.length - 1, Math.round(pPos)));
+    var delta = pPos - nearest;
+    if (nearest !== renderedIdx) {
+      renderedIdx = nearest;
+      syncSlideDOM(nearest);
+    }
+
+    var opacity = Math.max(0, Math.min(1, 1 - Math.abs(delta) * 2.15));
+    var shiftHero = -delta * 86;
+    var shiftCopy = -delta * 124;
+    var scale = 0.94 + 0.06 * opacity;
+
+    heroArtEl.style.opacity = opacity.toFixed(3);
+    heroArtEl.style.transform = 'translate3d(' + shiftHero.toFixed(1) + 'px, 0, 0) scale(' + scale.toFixed(4) + ')';
+    copyEl.style.opacity = opacity.toFixed(3);
+    copyEl.style.transform = 'translate3d(' + shiftCopy.toFixed(1) + 'px, 0, 0) scale(' + (0.96 + 0.04 * opacity).toFixed(4) + ')';
+
+    animateHeroIcon(dt);
+  }
+
+  function loop(now) {
+    rafId = 0;
+    if (document.hidden || !stageVisible || prefersReducedMotion()) return;
+    var dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+    lastTime = now;
+    elapsedSec += dt;
+    updateStageFrame(dt);
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function ensureLoop() {
+    if (rafId || document.hidden || !stageVisible || prefersReducedMotion()) return;
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function stopLoop() {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  }
+
+  renderTicks();
+  syncMeta();
+
+  heroArtEl.addEventListener('click', function () {
+    if (dragging || prefersReducedMotion()) return;
+    tapSpring.snap(0.91);
+    tapSpring.setTarget(1.0, 2.2);
+  });
+
+  prevBtn.addEventListener('click', function () {
+    setWelcomeSlide(slideIdx - 1);
+  });
+
+  nextBtn.addEventListener('click', function () {
+    if (slideIdx >= WELCOME_SLIDES.length - 1) {
+      var screensSection = document.getElementById('screens');
+      if (screensSection) screensSection.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    } else {
+      setWelcomeSlide(slideIdx + 1);
+    }
+  });
+
+  stageEl.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      setWelcomeSlide(slideIdx - 1);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      setWelcomeSlide(slideIdx + 1);
+    }
+  });
+
+  touchEl.addEventListener('pointerdown', function (e) {
+    if (e.button && e.button !== 0) return;
+    touchEl.setPointerCapture(e.pointerId);
+    dragging = true;
+    dragStartX = e.clientX;
+    dragBase = pagerSpring.x;
+    dragSamples = [{ x: e.clientX, t: performance.now() }];
+  });
+
+  touchEl.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var w = touchEl.clientWidth || 320;
+    var next = dragBase + (dragStartX - e.clientX) / w;
+    if (next < 0) next *= 0.25;
+    if (next > WELCOME_SLIDES.length - 1) {
+      next = (WELCOME_SLIDES.length - 1) + (next - (WELCOME_SLIDES.length - 1)) * 0.25;
+    }
+    pagerSpring.snap(next);
+    dragSamples.push({ x: e.clientX, t: performance.now() });
+    if (dragSamples.length > 5) dragSamples.shift();
+    if (prefersReducedMotion()) updateStageFrame(0.016);
+  });
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    var w = touchEl.clientWidth || 320;
+    var vx = 0;
+    if (dragSamples.length >= 2) {
+      var a = dragSamples[0];
+      var b = dragSamples[dragSamples.length - 1];
+      vx = (a.x - b.x) / w / Math.max(0.016, (b.t - a.t) / 1000);
+    }
+    var target = Math.max(0, Math.min(WELCOME_SLIDES.length - 1, Math.round(pagerSpring.x + vx * 0.14)));
+    pagerSpring.v = vx;
+    setWelcomeSlide(target);
+  }
+
+  touchEl.addEventListener('pointerup', endDrag);
+  touchEl.addEventListener('pointercancel', endDrag);
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) stopLoop();
+    else ensureLoop();
+  });
+
+  if ('IntersectionObserver' in window) {
+    var stageIo = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        stageVisible = entry.isIntersecting;
+        if (stageVisible) ensureLoop();
+        else stopLoop();
+      });
+    }, { threshold: 0.05 });
+    stageIo.observe(stageEl);
+  }
+
+  if (reducedMotionQuery && reducedMotionQuery.addEventListener) {
+    reducedMotionQuery.addEventListener('change', function () {
+      if (prefersReducedMotion()) {
+        stopLoop();
+        setWelcomeSlide(slideIdx);
+      } else {
+        ensureLoop();
+      }
+    });
+  }
+
+  ensureLoop();
+
+  /* ====== PHONE SCREENS GALLERY + LIGHTBOX ====== */
+  var SCREENS = [
+    { key: 'player', label: 'Player', title: 'Player & live aura', caption: 'Artwork drives the palette, and the Signal Judge pill stays one tap away.' },
+    { key: 'home', label: 'Home', title: 'Home screen', caption: 'Fuse, Nonstop, and Muse flows alongside albums and CD / Hi-Res badges.' },
+    { key: 'judge', label: 'Judge', title: 'Signal path breakdown', caption: 'Full path from file and decoder to the actual output.' },
+    { key: 'vinyl', label: 'Vinyl', title: 'Vinyl turntable', caption: 'Drop the needle and hear the whole album without queues or shuffle.' },
+    { key: 'shelf', label: 'Shelf', title: 'Vinyl shelf', caption: 'Albums as a stack of sleeves, or let Muse pick one for you.' },
+    { key: 'nonstop', label: 'Nonstop', title: 'Nonstop mixing', caption: 'Gapless transitions matched by tempo, key, and phrasing.' },
+    { key: 'muse', label: 'Muse', title: 'Muse & 2D Prism pad', caption: 'On-device learning from completions and skips without clouds.' },
+    { key: 'splav', label: 'Fuse', title: 'Fuse mode (Beta)', caption: 'Blend one instrumental with another vocal right on your phone.' }
+  ];
+
+  var currentScreenIdx = 0;
+  var galleryImg = document.getElementById('gallery-screen-img');
+  var galleryTitle = document.getElementById('gallery-screen-title');
+  var galleryCaption = document.getElementById('gallery-screen-caption');
+  var screenTabs = document.querySelectorAll('.screen-tab');
+
+  function setGalleryScreen(key) {
+    var idx = SCREENS.findIndex(function (s) { return s.key === key; });
+    if (idx < 0) return;
+    currentScreenIdx = idx;
+    var item = SCREENS[idx];
+    galleryImg.src = '../assets/phone/' + item.key + '.jpg';
+    galleryImg.alt = 'Screen: ' + item.label;
+    galleryTitle.textContent = item.title;
+    galleryCaption.textContent = item.caption;
+    screenTabs.forEach(function (btn) {
+      btn.setAttribute('aria-selected', btn.dataset.screen === key ? 'true' : 'false');
+    });
+  }
+
+  screenTabs.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      setGalleryScreen(btn.dataset.screen);
+    });
+  });
+
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lb-img');
+  var lbTitle = document.getElementById('lb-title');
+  var lbIdx = 0;
+
+  function showLightbox(idx) {
+    lbIdx = (idx + SCREENS.length) % SCREENS.length;
+    var item = SCREENS[lbIdx];
+    lbImg.src = '../assets/phone/' + item.key + '.jpg';
+    lbImg.alt = 'Screen: ' + item.label;
+    lbTitle.textContent = item.label;
+    if (!lb.open) lb.showModal();
+  }
+
+  document.getElementById('gallery-open-lightbox').addEventListener('click', function () {
+    showLightbox(currentScreenIdx);
+  });
+  document.getElementById('gallery-zoom-btn').addEventListener('click', function () {
+    showLightbox(currentScreenIdx);
+  });
+
+  document.querySelectorAll('[data-open-screen]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var idx = SCREENS.findIndex(function (s) { return s.key === btn.dataset.openScreen; });
+      showLightbox(idx >= 0 ? idx : 0);
+    });
+  });
+
+  document.getElementById('lb-prev').addEventListener('click', function () { showLightbox(lbIdx - 1); });
+  document.getElementById('lb-next').addEventListener('click', function () { showLightbox(lbIdx + 1); });
+  document.getElementById('lb-close').addEventListener('click', function () { lb.close(); });
+  lb.addEventListener('click', function (e) { if (e.target === lb) lb.close(); });
+  document.addEventListener('keydown', function (e) {
+    if (!lb.open) return;
+    if (e.key === 'ArrowLeft') showLightbox(lbIdx - 1);
+    if (e.key === 'ArrowRight') showLightbox(lbIdx + 1);
+  });
+
+  /* ====== INTERACTIVE SIGNAL JUDGE & X-RAY BETA ====== */
+  var ROUTES = {
+    usb: {
+      verdict: 'Direct path confirmed',
+      gold: true,
+      title: 'Source reaches the DAC without resampling',
+      desc: 'When the system grants a direct USB route without mixer or DSP, Judge confirms matching rate and bit depth and awards the gold status.',
+      l1: 'Source', v1: 'FLAC 24-bit / 96 kHz',
+      l2: 'Path', v2: 'Direct UAC, 96 kHz',
+      l3: 'Verdict', v3: 'No resampling'
+    },
+    mixer: {
+      verdict: 'System mixer',
+      gold: false,
+      title: 'Source rate and output rate shown separately',
+      desc: 'If Android resamples playback to 48 kHz through the system mixer, Judge shows both rates explicitly and withholds the gold badge.',
+      l1: 'Source', v1: 'FLAC 24-bit / 96 kHz',
+      l2: 'Path', v2: 'Android Mixer 48 kHz',
+      l3: 'Verdict', v3: 'Resampled'
+    },
+    bt: {
+      verdict: 'Wireless output',
+      gold: false,
+      title: 'Honest codec readout without bit-perfect promises',
+      desc: 'Over Bluetooth, audio is compressed by a codec and bit-perfect delivery is not guaranteed. Judge displays the active codec (LDAC, aptX, AAC, SBC) and actual path rate.',
+      l1: 'Source', v1: 'FLAC 16-bit / 44.1 kHz',
+      l2: 'Path', v2: 'Bluetooth A2DP (LDAC)',
+      l3: 'Verdict', v3: 'Codec compression'
+    },
+    xray: {
+      verdict: 'Spectral audit (Beta)',
+      gold: false,
+      title: 'Library X-Ray separates transcodes from vinyl',
+      desc: 'Checks spectra for sharp cutoffs and upsampling while respecting natural high-frequency roll-off on vintage jazz, acoustic records, and vinyl rips.',
+      l1: 'Scope', v1: 'Library & album',
+      l2: 'Guard', v2: 'Natural roll-off',
+      l3: 'Export', v3: 'Passport card'
+    }
+  };
+
+  var routeTabs = document.querySelectorAll('.route-tab');
+  var jVerdict = document.getElementById('judge-verdict');
+  var jTitle = document.getElementById('judge-title');
+  var jDesc = document.getElementById('judge-desc');
+
+  routeTabs.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var r = ROUTES[btn.dataset.route];
+      if (!r) return;
+      routeTabs.forEach(function (t) {
+        t.setAttribute('aria-selected', t === btn ? 'true' : 'false');
+      });
+      jVerdict.textContent = r.verdict;
+      jVerdict.classList.toggle('is-gold', r.gold);
+      jTitle.textContent = r.title;
+      jDesc.textContent = r.desc;
+      document.getElementById('chain-l1').textContent = r.l1;
+      document.getElementById('chain-v1').textContent = r.v1;
+      document.getElementById('chain-l2').textContent = r.l2;
+      document.getElementById('chain-v2').textContent = r.v2;
+      document.getElementById('chain-l3').textContent = r.l3;
+      document.getElementById('chain-v3').textContent = r.v3;
+    });
+  });
+
+  /* ====== 9 LAUNCHER ICONS PICKER ====== */
+  var ICONS = {
+    'optical-shift': { title: 'Directional', desc: 'Shifted strictly along the arrow. Flip it and the treble collapses.' },
+    'violet-tactile': { title: 'OFC 6N', desc: '99.9999% oxygen-free relief. Extra air between notes included.' },
+    'horizon': { title: 'Burn-In', desc: 'Starts glowing after 200 hours of pink noise. Unlistenable out of the box.' },
+    'violet-flat': { title: 'Blind Test', desc: 'No tricks, no magic: only what actually survives an ABX test.' },
+    'violet-invert': { title: 'S-90', desc: 'Sapphire to the edges, bass on full: every glass in the cabinet joins the chorus.' },
+    'blueprint': { title: 'Blueprint', desc: 'Spec sheet approved. Soundstage drawn to scale, zero improvisation.' },
+    'discovery': { title: 'Discovery', desc: 'Chrome, sunset, and bass from 2001. Robots need bitrate too.' },
+    'bsod': { title: 'Blue Screen', desc: 'Critical error: sound too clean. No reboot required.' },
+    'old': { title: 'Day One', desc: 'The very first grey-and-violet mark from day one. Thank you for being with INTROVERT since the start.' }
+  };
+
+  var iconChoices = document.querySelectorAll('.icon-choice');
+  var iconImg = document.getElementById('icon-preview-img');
+  var iconTitle = document.getElementById('icon-preview-title');
+  var iconDesc = document.getElementById('icon-preview-desc');
+
+  iconChoices.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var key = btn.dataset.icon;
+      var data = ICONS[key];
+      if (!data) return;
+      iconChoices.forEach(function (c) {
+        c.setAttribute('aria-pressed', c === btn ? 'true' : 'false');
+      });
+      iconImg.src = '../assets/icons/' + key + '.png';
+      iconImg.alt = 'Selected icon ' + data.title;
+      iconTitle.textContent = data.title;
+      iconDesc.textContent = data.desc;
+    });
+  });
+
+  /* ====== COPY SHA-256 ====== */
+  var shaBtn = document.getElementById('copy-sha');
+  var shaStatus = document.getElementById('sha-status');
+  shaBtn.addEventListener('click', function () {
+    var text = shaBtn.dataset.sha;
+    function done() {
+      shaStatus.textContent = 'Copied';
+      setTimeout(function () { shaStatus.textContent = 'Copy'; }, 1800);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else {
+      fallback();
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (err) {}
+      document.body.removeChild(ta);
+    }
+  });
+
+  /* ====== LIQUID GLASS SPECULAR HIGHLIGHT (pointer tracking, zero layout thrash) ====== */
+  if (!prefersReducedMotion()) {
+    document.querySelectorAll('.smoked-glass').forEach(function (card) {
+      card.addEventListener('pointermove', function (e) {
+        var r = card.getBoundingClientRect();
+        card.style.setProperty('--lg-x', (e.clientX - r.left) + 'px');
+        card.style.setProperty('--lg-y', (e.clientY - r.top) + 'px');
+        card.style.setProperty('--lg-o', '1');
+      });
+      card.addEventListener('pointerleave', function () {
+        card.style.setProperty('--lg-o', '0');
+      });
+    });
+  }
+
+  /* ====== SECTION REVEAL (IntersectionObserver, zero scroll listener) ====== */
+  var reveals = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && !prefersReducedMotion()) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.03 });
+    reveals.forEach(function (el) { io.observe(el); });
+  } else {
+    reveals.forEach(function (el) { el.classList.add('is-visible'); });
+  }
+})();
+</script>
+</body>
+</html>
