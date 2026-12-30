@@ -18,13 +18,13 @@
 </p>
 
 <p align="center">
-  <img src="assets/phone/player.jpg" alt="Player" width="190">
+  <img src="assets/phone-en/player.jpg" alt="Player" width="190">
   &nbsp;
-  <img src="assets/phone/judge.jpg" alt="Signal Judge" width="190">
+  <img src="assets/phone-en/judge.jpg" alt="Signal Judge" width="190">
   &nbsp;
-  <img src="assets/phone/vinyl.jpg" alt="Vinyl mode" width="190">
+  <img src="assets/phone-en/sources.jpg" alt="Library and sources" width="190">
   &nbsp;
-  <img src="assets/phone/muse.jpg" alt="Muse" width="190">
+  <img src="assets/phone-en/vinyl.jpg" alt="Vinyl mode" width="190">
 </p>
 
 ---
@@ -38,6 +38,7 @@
 - **Requirements:** Android 10+, `arm64-v8a` and `armeabi-v7a`
 - **Signing certificate:** `CN=INTROVERT HiFi`
 - **SHA-256:** `224625ba29241f0b2f913c849fcc53e951dc27f34726f7b14fd81c5d4bd67d6a`
+- **Updates:** Works with **Obtainium** via GitHub Releases.
 
 ### What is inside
 - **Signal Judge:** shows source rate and actual output path rate separately, flags resampling, DSD to PCM conversion, active Bluetooth codec, and direct USB route when confirmed. Never claims fake or wireless bit-perfect.
