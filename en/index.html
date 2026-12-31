@@ -1484,7 +1484,7 @@
         <div class="gallery-shell">
           <div class="gallery-stage">
             <button class="phone-trigger" type="button" id="gallery-open-lightbox" aria-label="Open full-size screenshot">
-              <img class="phone-frame" id="gallery-screen-img" src="../assets/phone/player.jpg" alt="INTROVERT player screen" width="600" height="1300" fetchpriority="high">
+              <img class="phone-frame" id="gallery-screen-img" src="../assets/phone-en/player.jpg" alt="INTROVERT player screen" width="600" height="1300" fetchpriority="high">
             </button>
           </div>
 
@@ -1498,6 +1498,7 @@
               <button class="screen-tab" type="button" role="tab" aria-selected="false" data-screen="nonstop">Nonstop</button>
               <button class="screen-tab" type="button" role="tab" aria-selected="false" data-screen="muse">Muse</button>
               <button class="screen-tab" type="button" role="tab" aria-selected="false" data-screen="splav">Fuse</button>
+              <button class="screen-tab" type="button" role="tab" aria-selected="false" data-screen="sources">Sources</button>
             </div>
             <h3 class="gallery-meta-title" id="gallery-screen-title">Player & live aura</h3>
             <p class="gallery-meta-caption" id="gallery-screen-caption">Artwork drives the palette, and the Signal Judge pill stays one tap away.</p>
@@ -1548,7 +1549,7 @@
 
           <div class="judge-phone-wrap">
             <button class="phone-trigger" type="button" data-open-screen="judge" aria-label="Enlarge Signal Judge screen">
-              <img class="phone-frame" src="../assets/phone/judge.jpg" alt="Signal Judge screen" width="600" height="1300" loading="lazy">
+              <img class="phone-frame" src="../assets/phone-en/judge.jpg" alt="Signal Judge screen" width="600" height="1300" loading="lazy">
             </button>
           </div>
         </div>
@@ -1573,7 +1574,7 @@
                 Includes Android Quick Settings tiles to launch Muse or Nonstop in one tap.
               </p>
             </div>
-            <img class="bento-img" src="../assets/phone/muse.jpg" alt="Muse screen" width="600" height="1300" loading="lazy">
+            <img class="bento-img" src="../assets/phone-en/muse.jpg" alt="Muse screen" width="600" height="1300" loading="lazy">
           </article>
 
           <article class="bento-card bento-half smoked-glass">
@@ -1584,7 +1585,7 @@
                 Builds a continuous set from your library, matching tempo, Camelot key, and phrasing like a late-night radio session.
               </p>
             </div>
-            <img class="bento-img" src="../assets/phone/nonstop.jpg" alt="Nonstop screen" width="600" height="1300" loading="lazy">
+            <img class="bento-img" src="../assets/phone-en/nonstop.jpg" alt="Nonstop screen" width="600" height="1300" loading="lazy">
           </article>
 
           <article class="bento-card bento-half smoked-glass">
@@ -1598,7 +1599,7 @@
                 Requires a one-time ~64 MB local model download on tap. Heavy CPU and battery usage.
               </p>
             </div>
-            <img class="bento-img" src="../assets/phone/splav.jpg" alt="Fuse mode screen" width="600" height="1300" loading="lazy">
+            <img class="bento-img" src="../assets/phone-en/splav.jpg" alt="Fuse mode screen" width="600" height="1300" loading="lazy">
           </article>
         </div>
       </div>
@@ -1608,10 +1609,10 @@
       <div class="wrap editorial-grid">
         <div class="dual-phones">
           <button class="phone-trigger" type="button" data-open-screen="shelf" aria-label="Enlarge vinyl shelf screen">
-            <img src="../assets/phone/shelf.jpg" alt="INTROVERT vinyl shelf" width="600" height="1300" loading="lazy">
+            <img src="../assets/phone-en/shelf.jpg" alt="INTROVERT vinyl shelf" width="600" height="1300" loading="lazy">
           </button>
           <button class="phone-trigger offset-img" type="button" data-open-screen="vinyl" aria-label="Enlarge vinyl turntable screen">
-            <img src="../assets/phone/vinyl.jpg" alt="INTROVERT vinyl turntable" width="600" height="1300" loading="lazy">
+            <img src="../assets/phone-en/vinyl.jpg" alt="INTROVERT vinyl turntable" width="600" height="1300" loading="lazy">
           </button>
         </div>
 
@@ -1762,7 +1763,7 @@
     <span id="lb-title">Player</span>
     <button class="btn btn-ghost btn-sm" type="button" id="lb-close">Close</button>
   </div>
-  <img class="lb-img" id="lb-img" src="../assets/phone/player.jpg" alt="INTROVERT screenshot" width="600" height="1300">
+  <img class="lb-img" id="lb-img" src="../assets/phone-en/player.jpg" alt="INTROVERT screenshot" width="600" height="1300">
   <div class="lb-nav">
     <button class="btn btn-ghost btn-sm" type="button" id="lb-prev">← Prev</button>
     <button class="btn btn-ghost btn-sm" type="button" id="lb-next">Next →</button>
@@ -2244,7 +2245,8 @@
     { key: 'shelf', label: 'Shelf', title: 'Vinyl shelf', caption: 'Albums as a stack of sleeves, or let Muse pick one for you.' },
     { key: 'nonstop', label: 'Nonstop', title: 'Nonstop mixing', caption: 'Gapless transitions matched by tempo, key, and phrasing.' },
     { key: 'muse', label: 'Muse', title: 'Muse & 2D Prism pad', caption: 'On-device learning from completions and skips without clouds.' },
-    { key: 'splav', label: 'Fuse', title: 'Fuse mode (Beta)', caption: 'Blend one instrumental with another vocal right on your phone.' }
+    { key: 'splav', label: 'Fuse', title: 'Fuse mode (Beta)', caption: 'Blend one instrumental with another vocal right on your phone.' },
+    { key: 'sources', label: 'Sources', title: 'Library & storage', caption: 'Local storage, WebDAV, SMB/CIFS, SFTP, and Subsonic/OpenSubsonic.' }
   ];
 
   var currentScreenIdx = 0;
@@ -2258,7 +2260,7 @@
     if (idx < 0) return;
     currentScreenIdx = idx;
     var item = SCREENS[idx];
-    galleryImg.src = '../assets/phone/' + item.key + '.jpg';
+    galleryImg.src = '../assets/phone-en/' + item.key + '.jpg';
     galleryImg.alt = 'Screen: ' + item.label;
     galleryTitle.textContent = item.title;
     galleryCaption.textContent = item.caption;
@@ -2281,7 +2283,7 @@
   function showLightbox(idx) {
     lbIdx = (idx + SCREENS.length) % SCREENS.length;
     var item = SCREENS[lbIdx];
-    lbImg.src = '../assets/phone/' + item.key + '.jpg';
+    lbImg.src = '../assets/phone-en/' + item.key + '.jpg';
     lbImg.alt = 'Screen: ' + item.label;
     lbTitle.textContent = item.label;
     if (!lb.open) lb.showModal();
