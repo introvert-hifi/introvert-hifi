@@ -37,6 +37,11 @@ CN=INTROVERT HiFi
 
 If `apksigner` prints `CN=Android Debug` or a different certificate, **do not install** the file and report it.
 
+### 3. VirusTotal scan
+
+- **Detection ratio (`INTROVERT-4.5.1.apk`):** `0/67` (clean)
+- **Report:** [`https://www.virustotal.com/gui/file/224625ba29241f0b2f913c849fcc53e951dc27f34726f7b14fd81c5d4bd67d6a`](https://www.virustotal.com/gui/file/224625ba29241f0b2f913c849fcc53e951dc27f34726f7b14fd81c5d4bd67d6a)
+
 ## Privacy & Network Behavior
 
 - No accounts, ads, analytics, crash auto-uploads, or background telemetry.
