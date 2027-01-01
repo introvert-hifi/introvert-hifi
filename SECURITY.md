@@ -46,7 +46,7 @@ If `apksigner` prints `CN=Android Debug` or a different certificate, **do not in
 
 - No accounts, ads, analytics, crash auto-uploads, or background telemetry.
 - Server credentials (WebDAV, SMB/CIFS, SFTP, Subsonic/OpenSubsonic) are encrypted via AES-GCM with keys stored in Android Keystore.
-- Public internet requests occur only if you explicitly tap to download the optional Fuse model (~64 MB, verified by SHA-256) inside the experimental Fuse mode.
+- Public internet requests occur only in builds without bundled Fuse weights, when a user explicitly taps to download the optional Kim_Vocal_2.onnx model (~64 MB, verified by SHA-256) inside the experimental Fuse mode. In release v4.5.1, the quantized Kim_Vocal_2_wfp16.onnx model (~32 MB) is already bundled inside the APK (assets/stemmix/), so Fuse runs locally without network downloads.
 - Full details: [Privacy Policy (EN)](en/privacy.html) | [Политика конфиденциальности (RU)](privacy.html).
 - Open-source components: [`THIRD_PARTY_LICENSES.txt`](THIRD_PARTY_LICENSES.txt).
 
